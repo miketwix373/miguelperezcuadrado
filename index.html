@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miguel Pérez Cuadrado</title>
+<meta name="description" content="Reduced-order models, attractor geometry and wall turbulence. Research by Miguel Pérez Cuadrado, City St George's, University of London.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<!-- HOW TO CUT THINGS
+     Every research theme is one <article class="theme" id="..."> block below, plus one matching
+     <a href="#..."> card inside <nav class="gates">. Delete both to remove a theme.
+     Publications, repos and talks are one <li> each. -->
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="me" href="#">M. Pérez Cuadrado</a>
+    <nav>
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#code">Code</a>
+      <a href="#talks">Talks</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="links">
+      <a href="https://github.com/miketwix373">GitHub</a>
+      <!-- TODO add when you have them:
+      <a href="https://scholar.google.com/citations?user=XXXX">Scholar</a>
+      <a href="https://orcid.org/0000-0000-0000-0000">ORCID</a> -->
+      <a href="mailto:miguel.perez-cuadrado@citystgeorges.ac.uk">Email</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-text">
+    <h1>Miguel<br>Pérez Cuadrado</h1>
+    <ol class="path">
+      <li class="now"><span class="what"><b>PhD candidate</b> City St George's, University of London</span><span class="cc" title="United Kingdom">UK</span></li>
+      <li><span class="what"><b>MSCA fellow</b> SCALE Doctoral Network, Horizon Europe</span><span class="cc" title="European Union">EU</span></li>
+      <li><span class="what"><b>Visiting</b> SISSA mathLab, Trieste</span><span class="cc" title="Italy">IT</span></li>
+      <!-- TODO earlier degrees, one line each:
+      <li><span class="what"><b>MSc</b> University</span><span class="cc">ES</span></li> -->
+    </ol>
+    <ul class="interests" aria-label="Interests">
+      <li>Reduced-order models</li>
+      <li>Wall turbulence</li>
+      <li>Chaotic dynamics</li>
+      <li>Persistent homology</li>
+      <li>Data assimilation</li>
+      <li>Flow control</li>
+      <li>DNS on GPUs</li>
+    </ul>
+  </div>
+  <figure class="fly">
+    <canvas id="attractor" role="img" aria-label="A slowly rotating Lorenz attractor drawn as a thin line coloured from teal to amber by height, with white dots and rings marking radial basis function centres on it."></canvas>
+    <figcaption class="wrap">The Lorenz attractor, with radial basis function centres placed on the trajectory. The models below are built the same way: kernels go where the dynamics live.</figcaption>
+  </figure>
+  <nav class="wrap gates" id="research" aria-label="Research themes">
+    <a href="#rbf-rom"><span class="gate-art"><img src="assets/img/ks_hovmoller.webp" alt="" loading="lazy"></span><span class="gate-label">Manifold-adapted RBF models</span></a>
+    <a href="#wall-cycle"><span class="gate-art"><img src="assets/img/abstract.webp" alt="" loading="lazy"></span><span class="gate-label">The near-wall cycle, seen from the wall</span></a>
+    <a href="#rom-wall"><span class="gate-art"><img src="assets/img/rom_wall.webp" alt="" loading="lazy"></span><span class="gate-label">A reduced model as the wall of a DNS</span></a>
+    <a href="#topology"><span class="gate-art"><img src="assets/img/pinball_gallery.webp" alt="" loading="lazy"></span><span class="gate-label">Topology of attractors</span></a>
+    <a href="#cauchy-green"><span class="gate-art"><img src="assets/img/cg_vs_latent.webp" alt="" loading="lazy"></span><span class="gate-label">Clustering chaos by stretching</span></a>
+    <a href="#step"><span class="gate-art"><img src="assets/img/ffs_pod.webp" alt="" loading="lazy"></span><span class="gate-label">Forward-facing step</span></a>
+    <a href="#transition"><span class="gate-art"><img src="assets/img/spot.webp" alt="" loading="lazy"></span><span class="gate-label">Transition and its control</span></a>
+  </nav>
+</section>
+
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>Research</h2>
+    <p>I build small, explicit models of chaotic and turbulent flows, and study the shape of the attractors they live on.</p>
+  </div>
+
+  <!-- ============ THEME 1 ============ -->
+  <article class="theme" id="rbf-rom">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip">Preprint</span>
+        <h3>Manifold-adapted RBF reduced-order models</h3>
+        <p class="hook">Cluster the attractor, shape radial basis functions to it, and fit an explicit vector field with one least-squares solve.</p>
+        <p>The clustering decides where the kernels sit and how they are stretched, so the model spends its capacity where trajectories actually go. There is no neural network and no access to the governing equations. Tested on Lorenz-63, Lorenz-96, Kuramoto–Sivashinsky and Kolmogorov flow.</p>
+        <dl class="stats">
+          <div><dt>1%</dt><dd>error in Kaplan–Yorke dimension on Lorenz-96</dd></div>
+          <div><dt>3%</dt><dd>on chaotic Kuramoto–Sivashinsky</dd></div>
+        </dl>
+        <p>Kernel coverage, not one-step fit error, decides whether the invariant measure is recovered.</p>
+        <p class="refs"><a href="https://arxiv.org/abs/2607.08571">Paper</a><a href="https://github.com/miketwix373/RBF_LatentDynamics">Code</a><a href="https://doi.org/10.5281/zenodo.21626184">Data</a></p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/lor96_forecast.webp"><img src="assets/img/lor96_forecast.webp" alt="Forecast error against time for reservoir computing, GRU, LSTM and the RBF model on Lorenz-96 at two forcings." loading="lazy"></a>
+        <figcaption>Lorenz-96 forecasts. Left: energy captured against rank. Right: forecast error in Lyapunov times for reservoir computing, GRU, LSTM and the RBF model (black), in a reduced space (r = 35) and the full space (r = 40).</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/ks_hovmoller.webp"><img src="assets/img/ks_hovmoller.webp" alt="Space-time plots of the Kuramoto–Sivashinsky equation: truth, model and error." loading="lazy"></a>
+        <figcaption>Chaotic Kuramoto–Sivashinsky: truth, model and error. Horizontal lines mark where each model loses the trajectory: RBF model, cluster Galerkin, global Galerkin.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ============ THEME 2 ============ -->
+  <article class="theme" id="wall-cycle">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip">Published</span>
+        <h3>The near-wall cycle, seen from the wall</h3>
+        <p class="hook">Streaks and vortices regenerate each other above a wall. Can their dynamics be modelled from wall shear stress alone?</p>
+        <p>The same RBF model, built in wall-shear coordinates of a minimal channel at Re<sub>τ</sub> = 180. Unsupervised clusters separate quiescent, vortex-dominated and breakdown phases. An ensemble Kalman filter then keeps the model on track using sparse wall sensors.</p>
+        <dl class="stats">
+          <div><dt>1.3×</dt><dd>faster than real time, with a 100-member ensemble</dd></div>
+          <div><dt>16</dt><dd>clusters cover the cycle</dd></div>
+        </dl>
+        <p>The cycle closes in distribution rather than as an orbit: the wall carries its phase and statistics, but not its next realisation.</p>
+        <p class="refs"><a href="https://doi.org/10.1007/s10494-026-00821-4">Paper</a><a href="https://github.com/miketwix373/RBF_LatentDynamics_MFU">Code</a><a href="https://doi.org/10.5281/zenodo.21629801">Data</a></p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/abstract.webp"><img src="assets/img/abstract.webp" alt="Streaks and tilted vortices above a striped wall-shear field, with an arrow to a curved surface carrying trajectories." loading="lazy"></a>
+        <figcaption>From structures above the wall to a trajectory on a low-dimensional manifold.</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/wall_cycle.webp"><img src="assets/img/wall_cycle.webp" alt="Four stages: quasi-streamwise vortices, lift-up, streak, unstable streak." loading="lazy"></a>
+        <figcaption>The self-sustaining process: vortices lift up fluid, form streaks, and the streaks break down into new vortices.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/phase_cycle.webp"><img src="assets/img/phase_cycle.webp" alt="Phase plane with cluster centroids and transitions, local flow portraits, and conditional wall-shear maps." loading="lazy"></a>
+        <figcaption>Wall-shear phase plane: cluster centroids and transitions, the circulation of the fitted field, and the mean wall shear in three phases.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/enkf.webp"><img src="assets/img/enkf.webp" alt="Four modal coefficients over time: ensemble, filter mean, free-running model and DNS." loading="lazy"></a>
+        <figcaption>With sparse wall sensors the filter mean (blue) follows the DNS (black); the free-running model (orange) drifts.</figcaption>
+      </figure>
+      <figure>
+        <span class="plate"><video src="assets/video/wall_reconstruction.mp4" poster="assets/img/wall_reconstruction_poster.webp" controls muted loop playsinline preload="none" aria-label="Wall pressure and wall shear fields, model against DNS, with the cluster sequence below."></video></span>
+        <figcaption>Wall pressure and shear, model against DNS, with the sequence of visited clusters (an earlier sparse-regression variant of the model).</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/rom_streak.webp"><img src="assets/img/rom_streak.webp" alt="Three-dimensional isosurfaces of streaks and quasi-streamwise vortices reconstructed from the model." loading="lazy"></a>
+        <figcaption>Streaks and quasi-streamwise vortices reconstructed from the reduced model at a streak peak.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ============ THEME 3 ============ -->
+  <article class="theme" id="rom-wall">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip wip">Ongoing</span>
+        <h3>A reduced model as the wall of a DNS</h3>
+        <p class="hook">If the wall-based model captures the cycle, it should be able to stand in for the wall.</p>
+        <p>The model runs alongside a GPU channel DNS and imposes its wall shear as a non-uniform boundary condition, replacing the no-slip wall. A companion experiment couples two DNS in one MPI job: the first sends its instantaneous wall shear to the second every time step.</p>
+        <dl class="stats">
+          <div><dt>177 → 184</dt><dd>Re<sub>τ</sub>, no-slip wall against model wall</dd></div>
+          <div><dt>z<sup>+</sup> ≳ 40</dt><dd>where the two profiles coincide</dd></div>
+        </dl>
+        <p>Built on <a href="https://github.com/CaNS-World/CaNS">CaNS</a>. The coupled code reproduces the uncoupled solver bit for bit.</p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/rom_wall.webp"><img src="assets/img/rom_wall.webp" alt="Streamwise and spanwise wall shear decoded from the model and tiled four by four." loading="lazy"></a>
+        <figcaption>Streamwise and spanwise wall shear decoded from the model, tiled 4 × 4 to cover the DNS wall.</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/dual_profiles.webp"><img src="assets/img/dual_profiles.webp" alt="Mean velocity, diagnostic function and outer-scaled profiles for the two coupled simulations and a reference." loading="lazy"></a>
+        <figcaption>Two coupled channels at Re<sub>τ</sub> ≈ 1200: A with a no-slip wall (dashed), B driven by A's wall shear (red), and Lozano-Durán &amp; Jiménez (2014) for reference.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/dual_spectra.webp"><img src="assets/img/dual_spectra.webp" alt="Two-dimensional premultiplied spectra of streamwise velocity at three heights for both simulations." loading="lazy"></a>
+        <figcaption>Premultiplied spectra of streamwise velocity at three heights. Away from the wall the two simulations nearly overlap.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ============ THEME 4 ============ -->
+  <article class="theme" id="topology">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip wip">Ongoing · with SISSA mathLab</span>
+        <h3>Topology of attractors across bifurcations</h3>
+        <p class="hook">A limit cycle is a loop, a quasi-periodic flow is a torus. Persistent homology counts those holes directly from data.</p>
+        <p>One pipeline, from snapshots to persistence diagrams, applied to Lorenz-63, Kuramoto–Sivashinsky, Kolmogorov flow and the fluidic pinball. The aim is to detect bifurcations from topology alone, and to check whether a reduced model keeps the topology of the flow it was trained on.</p>
+        <dl class="stats">
+          <div><dt>5</dt><dd>systems, from three ODEs to 2D Navier–Stokes</dd></div>
+          <div><dt>64</dt><dd>pinball simulations, Re 10 to 140</dd></div>
+        </dl>
+        <p>In Kolmogorov flow the attractor goes from a torus at Re = 20 to a circle, and the loop then fades gradually as the flow becomes chaotic.</p>
+        <p class="refs"><a href="https://github.com/miketwix373/PersistentHomology">Code</a></p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/pinball_gallery.webp"><img src="assets/img/pinball_gallery.webp" alt="Six fluidic pinball attractors from steady to chaotic, each above its persistence diagram." loading="lazy"></a>
+        <figcaption>Fluidic pinball from Re = 15 to 140: steady, periodic, quasi-periodic, chaotic. Each attractor sits above its persistence diagram.</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/ph_filtration.gif"><img src="assets/img/ph_filtration.gif" alt="Animation: discs grow around points on a ring, forming a complex, while a barcode records components and one loop." loading="lazy"></a>
+        <figcaption>How it works: grow discs around the points, and record when components merge (H<sub>0</sub>) and loops appear and fill (H<sub>1</sub>).</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/ks_regimes.webp"><img src="assets/img/ks_regimes.webp" alt="Thirteen Kuramoto–Sivashinsky regimes, each as a space-time plot and a three-dimensional attractor." loading="lazy"></a>
+        <figcaption>Thirteen regimes of Kuramoto–Sivashinsky as the domain grows: steady cells, travelling waves, bursts, periodic and drifting states, chaos.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/pinball_bifurcation.webp"><img src="assets/img/pinball_bifurcation.webp" alt="Persistent homology quantities against Reynolds number for the fluidic pinball, with transitions marked." loading="lazy"></a>
+        <figcaption>Pinball: persistence quantities against Reynolds number. The pitchfork near Re ≈ 80 shows up as a new connected component.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/kolmo_h1.webp"><img src="assets/img/kolmo_h1.webp" alt="Loop persistence against Reynolds number in Kolmogorov flow, shaded by regime." loading="lazy"></a>
+        <figcaption>Kolmogorov flow: persistence of the main and second loop against Reynolds number.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/lorenz_holes.webp"><img src="assets/img/lorenz_holes.webp" alt="Size of the holes in the Lorenz attractor wings against rho, for two record lengths." loading="lazy"></a>
+        <figcaption>Lorenz-63: size of the holes in the wings against ρ, for short and long records.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/pinball_setup.webp"><img src="assets/img/pinball_setup.webp" alt="Computational domain of the fluidic pinball: three cylinders in a channel." loading="lazy"></a>
+        <figcaption>The fluidic pinball: three cylinders in uniform flow, solved with finite elements.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ============ THEME 5 ============ -->
+  <article class="theme" id="cauchy-green">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip wip">Ongoing</span>
+        <h3>Clustering chaos by how it stretches</h3>
+        <p class="hook">Group states by what the flow does to their neighbourhood, not by where they are.</p>
+        <p>The finite-time Cauchy–Green tensor measures how a small ball of initial conditions is deformed. Clustering on its spectrum gives states with similar predictability; the clusters become a Markov chain, tested with Chapman–Kolmogorov, and are merged into predictive blocks.</p>
+        <dl class="stats">
+          <div><dt>0.74</dt><dd>adjusted Rand index against Kuramoto–Sivashinsky cell-count states, without labels</dd></div>
+          <div><dt>≈ 0</dt><dd>for the same clustering on raw latent coordinates</dd></div>
+        </dl>
+        <p class="refs"><a href="https://github.com/miketwix373/CG_Clustering">Code</a></p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/cg_vs_latent.webp"><img src="assets/img/cg_vs_latent.webp" alt="Kuramoto–Sivashinsky space-time plot above three colour strips: cell count, Cauchy–Green clusters and latent clusters." loading="lazy"></a>
+        <figcaption>Kuramoto–Sivashinsky in space and time. Strips below: number of cells, clusters from the Cauchy–Green spectrum, clusters from latent coordinates.</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/cg_l96.webp"><img src="assets/img/cg_l96.webp" alt="Cauchy–Green error against attractor dimension for RBF and local-regression Jacobians." loading="lazy"></a>
+        <figcaption>Lorenz-96: error in the Cauchy–Green tensor against attractor dimension. Jacobians from the RBF model stay two to three orders of magnitude below local regression.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ============ THEME 6 ============ -->
+  <article class="theme" id="step">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip">Simulation · with Univ. of Calgary</span>
+        <h3>Forward-facing step: DNS against experiment</h3>
+        <p class="hook">A thin laminar boundary layer meets a step, separates, and sheds.</p>
+        <p>An incompressible step solver written inside the spectral-element code <a href="https://gitlab.com/bsc_sod2d/sod2d_gitlab">SOD2D</a>, running on GPUs, with Blasius inflow and a transpiration top boundary. Direct simulations at Re<sub>h</sub> = 1700, 5000 and 8000 are compared with particle image velocimetry, then analysed with POD and sparse regression.</p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/ffs_piv.webp"><img src="assets/img/ffs_piv.webp" alt="Mean velocity and Reynolds shear stress profiles upstream and downstream of the step, simulation against PIV." loading="lazy"></a>
+        <figcaption>Re<sub>h</sub> = 1700. Mean velocity and Reynolds shear stress upstream and downstream of the step: three simulation variants (lines) against PIV (dots).</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/ffs_pod.webp"><img src="assets/img/ffs_pod.webp" alt="First three POD modes of vorticity for three step configurations." loading="lazy"></a>
+        <figcaption>First three POD modes of vorticity, with inflow fluctuations on, off, and with a porous step.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ============ THEME 7 ============ -->
+  <article class="theme" id="transition">
+    <div class="theme-head">
+      <div class="theme-text">
+        <span class="chip">Simulation</span>
+        <h3>Transition and its control</h3>
+        <p class="hook">Following a boundary layer from laminar to turbulent, and trying to stop it.</p>
+        <p>A spatially developing boundary-layer framework added to CaNS: laminar inflow, convective outflow, pressure gradients, tripping, free-stream turbulence. Tollmien–Schlichting waves come from an Orr–Sommerfeld solver; control is by opposition, by a small in-solver neural network, or by reinforcement learning.</p>
+      </div>
+      <figure>
+        <a class="plate" href="assets/img/transition.webp"><img src="assets/img/transition.webp" alt="Animation of spanwise vorticity and spanwise velocity in a boundary layer going from laminar to turbulent." loading="lazy"></a>
+        <figcaption>Spanwise vorticity and spanwise velocity in a boundary layer as disturbances grow and break down.</figcaption>
+      </figure>
+    </div>
+    <div class="figs">
+      <figure>
+        <a class="plate" href="assets/img/neutral.webp"><img src="assets/img/neutral.webp" alt="Growth-rate contours over wavenumber and Reynolds number for the Blasius boundary layer." loading="lazy"></a>
+        <figcaption>Growth rate of Tollmien–Schlichting waves in a Blasius boundary layer, from a finite-difference Orr–Sommerfeld solver.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/spot.webp"><img src="assets/img/spot.webp" alt="A turbulent spot in spanwise vorticity and Reynolds stress contours." loading="lazy"></a>
+        <figcaption>A turbulent spot in a laminar boundary layer: spanwise vorticity and u′v′.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="assets/img/relam.webp"><img src="assets/img/relam.webp" alt="Pressure gradient over time collapsing to the laminar value, and the final parabolic profile." loading="lazy"></a>
+        <figcaption>Opposition control in a channel at Re<sub>τ</sub> ≈ 180: the pressure gradient collapses to the laminar value and the profile becomes parabolic.</figcaption>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<section class="alt" id="publications">
+  <div class="wrap sec">
+    <div class="sec-head"><h2>Publications</h2></div>
+    <h3 class="plist-h">First author</h3>
+    <ol class="plist">
+      <li id="p-rbf-rom">
+        <h3><a href="https://arxiv.org/abs/2607.08571">Manifold-adapted radial basis functions for reduced-order modelling of chaotic flows</a></h3>
+        <p><b>M. Pérez Cuadrado</b>, G. M. Cavallazzi, A. Pinelli</p>
+        <p><i>arXiv preprint</i> (2026)</p>
+      </li>
+      <li id="p-wall-rom">
+        <h3><a href="https://doi.org/10.1007/s10494-026-00821-4">A wall-based, interpretable reduced-order model for real-time estimation of the wall shear stress</a></h3>
+        <p><b>M. Pérez Cuadrado</b>, G. M. Cavallazzi, A. Nóvoa, A. Pinelli</p>
+        <p><i>Flow, Turbulence and Combustion</i>, vol. 118 (2026)</p>
+      </li>
+      <!-- CHECK: your notes say this is the earlier title of the FTaC paper above. Delete if it is the same work. -->
+      <li id="p-rbf-sindy">
+        <h3><a href="https://arxiv.org/abs/2603.08327">Manifold-adapted sparse RBF-SINDy: unbiased library construction and unsupervised discovery of dynamical states in turbulent wall flows</a></h3>
+        <p><b>M. Pérez Cuadrado</b>, G. M. Cavallazzi, A. Pinelli</p>
+        <p><i>arXiv preprint</i> (2026)</p>
+      </li>
+    </ol>
+    <h3 class="plist-h">Co-author</h3>
+    <ol class="plist">
+      <li>
+        <h3><a href="https://arxiv.org/abs/2607.12626">Gradient-free learning of a closed-loop wall controller for turbulent drag reduction</a></h3>
+        <p>G. M. Cavallazzi, <b>M. Pérez Cuadrado</b>, A. Pinelli</p>
+        <p><i>Physics of Fluids</i>, accepted</p>
+      </li>
+      <li>
+        <h3><a href="https://arxiv.org/abs/2606.30484">Offline accuracy is not enough: closed-loop instability and stabilisation of a wall-sensor neural estimator in opposition control</a></h3>
+        <p>G. M. Cavallazzi, <b>M. Pérez Cuadrado</b>, A. Pinelli</p>
+        <p><i>Flow, Turbulence and Combustion</i>, under review</p>
+      </li>
+      <li>
+        <h3><a href="https://arxiv.org/abs/2606.06227">Reward hacking in physical reinforcement learning revealed by turbulent drag reduction</a></h3>
+        <p>G. M. Cavallazzi, <b>M. Pérez Cuadrado</b>, A. Pinelli</p>
+        <p><i>Communications AI and Computing</i>, under review</p>
+      </li>
+      <li>
+        <h3><a href="https://arxiv.org/abs/2606.06191">Deep reinforcement learning with spatial and temporal awareness for active boundary control of buoyancy-driven convection</a></h3>
+        <p>G. M. Cavallazzi, <b>M. Pérez Cuadrado</b>, A. Pinelli</p>
+        <p><i>International Journal of Heat and Fluid Flow</i> (2026)</p>
+      </li>
+      <li>
+        <h3><a href="https://doi.org/10.1016/j.jcp.2026.115124">Walsh–Hadamard neural operators for solving PDEs with discontinuous coefficients</a></h3>
+        <p>G. M. Cavallazzi, <b>M. Pérez Cuadrado</b>, A. Pinelli</p>
+        <p><i>Journal of Computational Physics</i>, vol. 563, 115124 (2026)</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap sec" id="code">
+  <div class="sec-head"><h2>Code</h2><p>Paper repositories reproduce every figure from archived data.</p></div>
+  <ul class="repos">
+    <li><a href="https://github.com/miketwix373/RBF_LatentDynamics" style="background:var(--alt)">
+      <span class="lang">Python · Zenodo data</span><b>RBF_LatentDynamics</b>
+      <span>Manifold-adapted RBF models for Lorenz, Kuramoto–Sivashinsky and Kolmogorov flow. Each paper figure maps to one command chain.</span></a></li>
+    <li><a href="https://github.com/miketwix373/RBF_LatentDynamics_MFU" style="background:var(--alt)">
+      <span class="lang">Python · Zenodo data</span><b>RBF_LatentDynamics_MFU</b>
+      <span>The wall-based model of a minimal channel, with Mahalanobis clustering and an ensemble Kalman filter on wall sensors.</span></a></li>
+    <li><a href="https://github.com/miketwix373/PersistentHomology" style="background:var(--alt)">
+      <span class="lang">Python · GUDHI · ripser · dolfinx</span><b>PersistentHomology</b>
+      <span>Persistent homology along bifurcation sweeps, a streamed POD that never loads the full dataset, and a finite-element fluidic pinball.</span></a></li>
+    <li><a href="https://github.com/miketwix373/CG_Clustering" style="background:var(--alt)">
+      <span class="lang">Python</span><b>CG_Clustering</b>
+      <span>Cauchy–Green clustering of chaotic states, an exact tangent reference for Kuramoto–Sivashinsky, and Markov tests of the resulting partition.</span></a></li>
+    <li><a href="https://github.com/miketwix373/DRL_transition" style="background:var(--alt)">
+      <span class="lang">Fortran · MATLAB</span><b>DRL_transition</b>
+      <span>CaNS with a laminar boundary layer and Tollmien–Schlichting inflow from an Orr–Sommerfeld solver, set up for reinforcement-learning control.</span></a></li>
+  </ul>
+</section>
+
+<section class="alt" id="talks">
+  <div class="wrap sec">
+    <div class="sec-head"><h2>Talks</h2></div>
+    <ul class="talks">
+      <li><time datetime="2026-10">Oct 2026</time><b>Data-driven discovery of dynamical systems' governing equations via attractor geometry</b><span>CARI 2026, Université d'Abomey-Calavi, Cotonou, Benin</span></li>
+      <li><time datetime="2026-09-10">10 Sep 2026</time><b>A data-built latent dynamics surrogate for opposition control under sparse and lagged wall measurements</b><span>European Drag Reduction and Flow Control Meeting, Universidad Carlos III de Madrid</span></li>
+      <li><time datetime="2026-09-02">2 Sep 2026</time><b>RBF-ROMs for reconstructed turbulent dynamics with causality analysis</b><span>AIFluids 2026, Chania, Greece</span></li>
+      <li><time datetime="2026-07">Jul 2026</time><b>Mapping attractors: interpretable by construction, shaped by data</b><span>AI for Science European Summer School, Athens</span></li>
+      <li><time datetime="2026-05-13">13 May 2026</time><b>Interpretable data-driven ROMs via cluster-anchored RBFs</b><span>Workshop on Data-Driven ROMs &amp; Data Assimilation, City St George's, London</span></li>
+      <li><time datetime="2026-03-04">4 Mar 2026</time><b>Latent-space SINDy-discovered ODEs for reconstructed turbulent dynamics</b><span>ERCOFTAC workshop</span></li>
+      <!-- TODO dates/venues not found in the slide sources -->
+      <li><time>2026</time><b>Data-driven discovery of dynamical systems' governing equations via attractor geometry</b><span>SISSA mathLab, Trieste</span></li>
+      <li><time>2026</time><b>Effects of free stream conditions on the dynamics of the separation bubble of a forward-facing step subject to a thin boundary layer</b><span>Royal Aeronautical Society (extended abstract)</span></li>
+      <li><time>2026</time><b>ML-based transition control of boundary layers</b><span>UK AI for turbulence meeting (poster)</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap sec" id="about">
+  <div class="sec-head"><h2>About</h2></div>
+  <div class="about">
+    <div>
+      <p class="lead">I am a doctoral candidate at City St George's, University of London, working on wall modelling of out-of-equilibrium, non-isothermal flows with Alfredo Pinelli and Manolis Gavaises.</p>
+      <p>My work sits between direct numerical simulation and data-driven modelling: I generate the flows, then look for the smallest explicit model that reproduces their dynamics and can be read by a person. Part of it is done with SISSA mathLab in Trieste, Imperial College London and the University of Calgary.</p>
+      <p>Funded by the European Union through the Marie Skłodowska-Curie Doctoral Network SCALE (HORIZON-MSCA-2021-DN-01, grant 101120014).</p>
+    </div>
+    <dl class="contact">
+      <dt>Email</dt><dd><a href="mailto:miguel.perez-cuadrado@citystgeorges.ac.uk">miguel.perez-cuadrado@citystgeorges.ac.uk</a></dd>
+      <dt>Code</dt><dd><a href="https://github.com/miketwix373">github.com/miketwix373</a></dd>
+      <dt>Where</dt><dd>Department of Engineering<br>City St George's, University of London</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">© 2026 Miguel Pérez Cuadrado</div></footer>
+
+<script src="assets/js/attractor.js"></script>
+</body>
+</html>
